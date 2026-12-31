@@ -18,6 +18,7 @@ Screens never call `fetch` or a backend directly. They use these:
 - `useSession` from `@/core/session`: `status, mode, workspace, mailbox, unlocked, signIn, startDemo, signOut, refresh, unlock, lock, selectMailbox, setDisplayName`. Also `primaryMailboxes(workspace)` and `useIdentities()`.
 - `signInWithGoogle()` on the same store runs the whole browser flow; `googleAvailable()` from `@/core/google` says whether to offer it.
 - `@/core/mail`: `useMessages(folder, search)`, `useFolders()`, `useMessage(id)`, `usePrefetch()`, `useMailActions()` (`setStarred, setSeen, move, archive, trash`; move, archive and trash already show an Undo toast), `useLiveMail()`.
+- `@/core/push`: `usePush` (`status, note`), `turnOnPush()`, `turnOffPush()`. `push-sync.ts` holds the rules and is tested on its own; `push-phone.ts` is the only file that touches `expo-notifications`. Ask for permission only from a tap, and only when `status` is `off`.
 - `@/core/outbox`: `useOutbox` (`item, queue, undo, reopen, dismiss`), `outboxBusy()`.
 - `@/core/compose`: `draftFrom, draftProblem, parseRecipients, isAddress`.
 - `@/core/files`: `pickFile, fetchAttachment, openAttachment, imageType`.
@@ -25,7 +26,7 @@ Screens never call `fetch` or a backend directly. They use these:
 
 ## Routes
 
-`/` inbox · `/message/[id]` · `/search` · `/compose?mode=reply|replyAll|forward|edit&id=…` (no params: new message; `?restore=1`: take the draft from `src/features/compose/restore.ts`) · `/mailboxes` switch and unlock sheet · `/settings` · `/workspace` · `/sessions` · `/welcome` · `/sign-in`. The root layout guards signed-in and signed-out routes and redirects by itself: never navigate after `signIn`, `startDemo` or `signOut`.
+`/` inbox, or the welcome screen when signed out · `/message/[id]` · `/search` · `/compose?mode=reply|replyAll|forward|edit&id=…` (no params: new message; `?restore=1`: take the draft from `src/features/compose/restore.ts`) · `/mailboxes` switch and unlock sheet · `/settings` · `/workspace` · `/sessions` · `/sign-in`. The root layout guards signed-in and signed-out routes and falls back to `/` by itself: never navigate after `signIn`, `startDemo` or `signOut`.
 
 ## Look
 

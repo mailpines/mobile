@@ -28,8 +28,7 @@ Scan the code with your phone. Choose **Try the demo inbox** to look around with
 - Search across all mail
 - Workspace health, signed-in devices and remote sign-out
 - Light and dark themes, large text, screen reader actions and reduced motion
-
-New mail appears while the app is open. Push notifications when it is closed need server support that does not exist yet.
+- Alerts for new mail while the app is closed, when your server and build are [set up for them](#alerts-for-new-mail)
 
 ## Security
 
@@ -39,6 +38,7 @@ New mail appears while the app is open. Push notifications when it is closed nee
 - Google sign-in runs in the system browser. The app receives a code that works once and only together with a secret it kept.
 - Links show their real destination before they open.
 - Mail is held in memory only and is gone when the app closes. Attachments you open are kept in the app's private cache.
+- An alert says only "New mail". It never carries a sender, subject, address or text, so Expo, Apple and Google can't see them either.
 - Optional app lock with Face ID, fingerprint or passcode.
 
 Found a problem? Please report it privately to the maintainers, not in a public issue.
@@ -58,6 +58,16 @@ Installable builds are made with [EAS Build](https://docs.expo.dev/build/introdu
 ```bash
 npx eas-cli@latest build --profile preview --platform android
 ```
+
+### Alerts for new mail
+
+The app offers alerts only when the server sends them and the build can receive them. Without the steps below, Settings says why they are unavailable and everything else works as usual. Expo Go can't receive them.
+
+1. Run `npx eas-cli@latest init` to create an Expo project. It adds the project ID to `app.json`.
+2. **Android:** create a Firebase project with the Android app `uz.mailpines.app`. Save its `google-services.json` in this folder and add `"googleServicesFile": "./google-services.json"` under `android` in `app.json`. Then give Expo the [FCM V1 key](https://docs.expo.dev/push-notifications/fcm-credentials/).
+3. **iOS:** with a paid Apple Developer account, `eas build` offers to create the push key.
+4. Turn alerts on at the MailPines server.
+5. Make a new build. Alerts don't reach builds made earlier.
 
 ## Licence
 

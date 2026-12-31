@@ -68,6 +68,19 @@ const outgoing = (d: Draft) => ({
   ...(d.file ? { data: d.file.base64, fileName: d.file.name } : {}),
 });
 
+type PushList = { available: boolean; mailboxes: { id: string; mailbox: string }[] };
+/** Alerts for a closed app. Only the live server has them. */
+export const pushApi = {
+  list: (token: string): Promise<PushList> => call("/api/push", { token }),
+  /** The mailbox password is checked once by the server and not kept there. */
+  register: (c: Credentials, pushToken: string): Promise<{ id: string }> =>
+    call("/api/push/register", { mailbox: c, body: { token: pushToken } }),
+  /** Without an address, stops every mailbox on this phone. */
+  remove: async (token: string, address?: string): Promise<void> => {
+    await call("/api/push/remove", { token, body: address ? { address } : {} });
+  },
+};
+
 export const live: Backend = {
   async signIn(email, password, code) {
     const r = await call("/api/desktop/login", { body: { email, password, ...(code ? { code } : {}) } });

@@ -28,6 +28,7 @@
       "expo-router",
       ["expo-secure-store", { "configureAndroidBackup": true }],
       ["expo-local-authentication", { "faceIDPermission": "Unlock MailPines with Face ID." }],
+      ["expo-notifications", { "icon": "./assets/notification-icon.png", "color": "#FED403", "defaultChannel": "mail" }],
       "expo-sharing",
       "expo-font",
       ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 160, "backgroundColor": "#FED403" }],

@@ -28,7 +28,7 @@ function Rise({ go, index, children }: { go: boolean; index: number; children: R
   return <Animated.View style={style}>{children}</Animated.View>;
 }
 
-export default function Welcome() {
+export function WelcomeScreen() {
   const { c } = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();

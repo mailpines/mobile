@@ -122,7 +122,7 @@ export default function SignIn() {
             onPress={() => {
               if (step !== "password") backToPassword();
               else if (router.canGoBack()) router.back();
-              else router.replace("/welcome");
+              else router.replace("/");
             }}
             style={styles.back}
           />

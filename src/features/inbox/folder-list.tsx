@@ -18,6 +18,7 @@ import { useSession } from "@/core/session";
 import type { Folder, FolderRole, Message } from "@/core/types";
 import { enter, reflow, spring, timing } from "@/motion";
 import { haptic } from "@/motion/haptics";
+import { PushCard } from "@/features/push/push-card";
 import { useTheme } from "@/theme";
 import { toast } from "@/ui/toast";
 import { Txt } from "@/ui/text";
@@ -303,6 +304,7 @@ export function FolderList({ folder, scrollY, folded }: Props) {
           windowSize={11}
           contentContainerStyle={[styles.content, { paddingTop: top, paddingBottom: insets.bottom + 100 }]}
           scrollIndicatorInsets={{ top: TITLE }}
+          ListHeaderComponent={folder === "inbox" ? <PushCard /> : undefined}
           ListEmptyComponent={
             loading ? (
               <RowSkeletons count={8} />

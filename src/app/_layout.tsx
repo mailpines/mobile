@@ -18,6 +18,7 @@ import { useSession } from "@/core/session";
 import { AppLock } from "@/features/lock/app-lock";
 import { Launch } from "@/features/launch/launch";
 import { OutboxBar } from "@/features/compose/outbox-bar";
+import { PushHost } from "@/features/push/push-host";
 import { useTheme } from "@/theme";
 import { ToastHost } from "@/ui/toast";
 
@@ -59,7 +60,7 @@ export default function RootLayout() {
           <StatusBar style={!launched ? "dark" : isDark ? "light" : "dark"} />
           {ready && (
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}>
-              {/* Always reachable, so every guard falls back here. It redirects when signed out. */}
+              {/* Always reachable, so every guard falls back here: the inbox, or the welcome screen. */}
               <Stack.Screen name="index" options={{ animation: "fade" }} />
               <Stack.Protected guard={status === "ready"}>
                 <Stack.Screen name="message/[id]" />
@@ -74,11 +75,11 @@ export default function RootLayout() {
                 <Stack.Screen name="sessions" />
               </Stack.Protected>
               <Stack.Protected guard={status === "signedOut"}>
-                <Stack.Screen name="welcome" options={{ animation: "fade" }} />
                 <Stack.Screen name="sign-in" />
               </Stack.Protected>
             </Stack>
           )}
+          {ready && <PushHost />}
           <OutboxBar />
           <ToastHost raised={sending} />
           <AppLock />

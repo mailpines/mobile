@@ -12,6 +12,7 @@ import { primaryMailboxes, useSession } from "@/core/session";
 import { Confirm } from "@/features/settings/confirm";
 import { FONT_LICENCES } from "@/features/settings/licences";
 import { MailboxName } from "@/features/settings/mailbox-name";
+import { PushSettings } from "@/features/push/push-settings";
 import { Divider, Group, Row, Screen } from "@/features/settings/screen";
 import { Segmented } from "@/features/settings/segmented";
 import { Toggle } from "@/features/settings/toggle";
@@ -128,6 +129,10 @@ export default function SettingsScreen() {
             <Row icon={Lock} title="Lock this inbox" detail={`Forgets the password for ${mailbox}`} onPress={lockInbox} trailing={<View />} />
           </>
         )}
+      </Group>
+
+      <Group title="Notifications" index={3}>
+        <PushSettings demo={demo} />
       </Group>
 
       <Group title="Appearance" index={3}>
