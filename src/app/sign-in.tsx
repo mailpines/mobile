@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { ArrowLeft } from "lucide-react-native";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
@@ -5,9 +6,11 @@ import { AccessibilityInfo, BackHandler, KeyboardAvoidingView, ScrollView, Style
 import Animated, { FadeInLeft, FadeInRight, useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ApiError } from "@/core/backend";
+import { googleAvailable } from "@/core/google";
 import { useSession } from "@/core/session";
 import { CODE_LENGTH, CodeInput } from "@/features/auth/code-input";
-import { ease, spring } from "@/motion";
+import { GoogleButton } from "@/features/auth/google-button";
+import { ease, enter, spring } from "@/motion";
 import { haptic } from "@/motion/haptics";
 import { space, useTheme } from "@/theme";
 import { Button, IconButton } from "@/ui/button";
@@ -31,7 +34,9 @@ export default function SignIn() {
   /** 1 when the new step comes from the right, -1 from the left, 0 on first show. */
   const [direction, setDirection] = useState<-1 | 0 | 1>(0);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [googleError, setGoogleError] = useState<string | null>(null);
+  const [busy, setBusy] = useState<false | "password" | "google">(false);
+  const google = useQuery({ queryKey: ["server", "google"], queryFn: googleAvailable, staleTime: Infinity });
   const shake = useSharedValue(0);
   const shaking = useAnimatedStyle(() => ({ transform: [{ translateX: shake.value }] }));
 
@@ -46,8 +51,8 @@ export default function SignIn() {
     go("password", -1);
   };
 
-  const fail = (message: string) => {
-    setError(message);
+  const fail = (message: string, show = setError) => {
+    show(message);
     haptic.error();
     shake.value = withSpring(0, { ...spring.bouncy, velocity: 900 });
     AccessibilityInfo.announceForAccessibility(message);
@@ -58,8 +63,9 @@ export default function SignIn() {
     if (!email.trim() || !password) return fail("Enter your email and password.");
     if (step !== "password" && !second) return fail(step === "code" ? "Enter the six digit code." : "Enter a recovery code.");
     sending.current = true;
-    setBusy(true);
+    setBusy("password");
     setError(null);
+    setGoogleError(null);
     try {
       // The route guard moves on by itself.
       await useSession.getState().signIn(email, password, second);
@@ -70,6 +76,21 @@ export default function SignIn() {
       setCode("");
       fail(e instanceof ApiError ? e.message : "Could not reach MailPines. Check your connection and try again.");
     }
+  };
+
+  const withGoogle = async () => {
+    if (sending.current) return;
+    sending.current = true;
+    setBusy("google");
+    setError(null);
+    setGoogleError(null);
+    try {
+      if (await useSession.getState().signInWithGoogle()) return;
+    } catch (e) {
+      fail(e instanceof ApiError ? e.message : "Google sign-in could not be completed. Please try again.", setGoogleError);
+    }
+    sending.current = false;
+    setBusy(false);
   };
 
   const second = step === "code" ? code : step === "recovery" ? recovery.trim() : undefined;
@@ -155,9 +176,24 @@ export default function SignIn() {
                     returnKeyType="go"
                     onSubmitEditing={() => void submit()}
                   />
-                  <Txt variant="small" tone="muted">
-                    Phone sign-in currently needs an email and password account. Google sign-in is not available here.
-                  </Txt>
+                  {google.data && (
+                    // Below the fields, so arriving late never moves what is being typed in.
+                    <Animated.View entering={enter(0)} style={styles.google}>
+                      <View style={styles.or}>
+                        <View style={[styles.rule, { backgroundColor: c.line }]} />
+                        <Txt variant="small" tone="muted">
+                          or
+                        </Txt>
+                        <View style={[styles.rule, { backgroundColor: c.line }]} />
+                      </View>
+                      <GoogleButton onPress={() => void withGoogle()} busy={busy === "google"} disabled={!!busy} />
+                      {!!googleError && (
+                        <Txt variant="small" tone="danger" accessibilityLiveRegion="polite" style={styles.center}>
+                          {googleError}
+                        </Txt>
+                      )}
+                    </Animated.View>
+                  )}
                 </>
               )}
 
@@ -213,7 +249,7 @@ export default function SignIn() {
       {/* Outside the scroll view, so the keyboard can never cover it. */}
       <View style={[styles.footer, pad, { paddingBottom: Math.max(insets.bottom, space.md) }]}>
         <View style={styles.column}>
-          <Button title="Sign in" busy={busy} onPress={() => void submit(second)} />
+          <Button title="Sign in" busy={busy === "password"} disabled={busy === "google"} onPress={() => void submit(second)} />
         </View>
       </View>
     </KeyboardAvoidingView>
@@ -228,6 +264,9 @@ const styles = StyleSheet.create({
   step: { gap: space.xl, marginTop: space.md },
   heading: { gap: space.sm },
   form: { gap: space.md },
+  google: { gap: space.lg, marginTop: space.sm },
+  or: { flexDirection: "row", alignItems: "center", gap: space.md },
+  rule: { flex: 1, height: StyleSheet.hairlineWidth },
   switch: { minHeight: 44, alignSelf: "center", justifyContent: "center", paddingHorizontal: space.md },
   underline: { textDecorationLine: "underline" },
   center: { textAlign: "center" },

@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { ApiError, type Backend } from "./backend";
 import { demo, DEMO_MAILBOX } from "./demo";
+import { googleToken } from "./google";
 import { live } from "./live";
 import type { Address, Credentials, Workspace } from "./types";
 import { readSecrets, writeSecrets, type Secrets } from "./vault";
@@ -17,6 +18,8 @@ type SessionState = {
   restore: () => Promise<void>;
   /** Throws ApiError; check `totpRequired` to ask for a code. */
   signIn: (email: string, password: string, code?: string) => Promise<void>;
+  /** Opens the system browser. False when the person closes it. */
+  signInWithGoogle: () => Promise<boolean>;
   startDemo: () => Promise<void>;
   signOut: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -59,6 +62,12 @@ export const useSession = create<SessionState>()((set, get) => {
     secrets.active = mailbox ?? undefined;
     set({ status: "ready", mode, workspace, mailbox, unlocked: Object.keys(mailboxes) });
   }
+  async function adopt(token: string) {
+    const workspace = await live.workspace(token);
+    if (!workspace) throw new ApiError(401, "Sign-in failed. Please try again.");
+    begin(token, "live", workspace);
+    await save();
+  }
   async function clear() {
     secrets = null;
     signOutHooks.forEach((fn) => fn());
@@ -81,11 +90,13 @@ export const useSession = create<SessionState>()((set, get) => {
       await get().refresh().catch(() => {});
     },
     async signIn(email, password, code) {
-      const token = await live.signIn(email.trim().toLowerCase(), password, code?.trim());
-      const workspace = await live.workspace(token);
-      if (!workspace) throw new ApiError(401, "Sign-in failed. Please try again.");
-      begin(token, "live", workspace);
-      await save();
+      await adopt(await live.signIn(email.trim().toLowerCase(), password, code?.trim()));
+    },
+    async signInWithGoogle() {
+      const token = await googleToken();
+      if (!token) return false;
+      await adopt(token);
+      return true;
     },
     async startDemo() {
       const token = await demo.signIn("", "");

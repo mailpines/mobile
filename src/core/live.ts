@@ -28,7 +28,7 @@ function headers({ token, mailbox, body }: Options): Record<string, string> {
   return h;
 }
 
-async function call(path: string, options: Options) {
+export async function call(path: string, options: Options) {
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), options.timeout ?? 25000);
   try {

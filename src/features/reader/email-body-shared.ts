@@ -1,3 +1,4 @@
+import { getRandomBytes } from "expo-crypto";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { imageType } from "@/core/files";
 import type { Attachment } from "@/core/types";
@@ -19,11 +20,7 @@ export type EmailBodyProps = {
 };
 
 function makeNonce() {
-  const bytes = new Uint8Array(16);
-  if (globalThis.crypto?.getRandomValues) globalThis.crypto.getRandomValues(bytes);
-  // The policy is a second line of defence; the message never parses before sanitising.
-  else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
-  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  return Array.from(getRandomBytes(16), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 const ALLOWED = /^image\/(png|gif|jpeg|webp|avif)$/;

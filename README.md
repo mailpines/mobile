@@ -17,10 +17,11 @@ npx expo start
 
 Scan the code with your phone. Choose **Try the demo inbox** to look around without an account: it is made of invented people and never uses the network.
 
-`npx expo start --web` opens the same demo in a browser. Signing in works only on a phone, because the MailPines API refuses app sign-ins that come from web pages.
+`npx expo start --web` opens the same demo in a browser. Signing in works only on a phone, because the MailPines API refuses app sign-ins that come from web pages. On Android, Google sign-in also needs an installed build instead of Expo Go.
 
 ## What it does
 
+- Sign in with a password, an authenticator code or Google
 - Live inbox with swipe to archive, delete or mark as read, and undo for each move
 - Several mailboxes and aliases, each with its own sender name
 - Replies that stay in their thread, one attachment up to 5 MB, and five seconds to take a sent message back
@@ -35,6 +36,7 @@ New mail appears while the app is open. Push notifications when it is closed nee
 - The session token and mailbox passwords are kept in the iOS Keychain or Android Keystore. They are readable only while the phone is unlocked, and are left out of backups.
 - Credentials are sent only over HTTPS, in headers, never in a URL. No cookies are used.
 - Formatted mail is sanitised with DOMPurify, then shown in an isolated web view whose content policy blocks the network, forms and any script that is not ours. Remote images and trackers never load.
+- Google sign-in runs in the system browser. The app receives a code that works once and only together with a secret it kept.
 - Links show their real destination before they open.
 - Mail is held in memory only and is gone when the app closes. Attachments you open are kept in the app's private cache.
 - Optional app lock with Face ID, fingerprint or passcode.

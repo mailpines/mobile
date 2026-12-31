@@ -16,6 +16,7 @@ This repository is public. It only knows the public HTTP API. Never add server c
 Screens never call `fetch` or a backend directly. They use these:
 
 - `useSession` from `@/core/session`: `status, mode, workspace, mailbox, unlocked, signIn, startDemo, signOut, refresh, unlock, lock, selectMailbox, setDisplayName`. Also `primaryMailboxes(workspace)` and `useIdentities()`.
+- `signInWithGoogle()` on the same store runs the whole browser flow; `googleAvailable()` from `@/core/google` says whether to offer it.
 - `@/core/mail`: `useMessages(folder, search)`, `useFolders()`, `useMessage(id)`, `usePrefetch()`, `useMailActions()` (`setStarred, setSeen, move, archive, trash`; move, archive and trash already show an Undo toast), `useLiveMail()`.
 - `@/core/outbox`: `useOutbox` (`item, queue, undo, reopen, dismiss`), `outboxBusy()`.
 - `@/core/compose`: `draftFrom, draftProblem, parseRecipients, isAddress`.
