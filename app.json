@@ -16,6 +16,7 @@
     "android": {
       "package": "uz.mailpines.app",
       "allowBackup": false,
+      "blockedPermissions": ["android.permission.ACTIVITY_RECOGNITION", "android.permission.HIGH_SAMPLING_RATE_SENSORS"],
       "adaptiveIcon": {
         "backgroundColor": "#FED403",
         "foregroundImage": "./assets/android-icon-foreground.png",

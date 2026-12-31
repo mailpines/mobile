@@ -54,7 +54,8 @@ const darkTones = [["#332C0E", "#FED403"], ["#331E10", "#FB923C"], ["#221D36", "
 export function useTheme() {
   const system = useColorScheme();
   const choice = usePrefs((s) => s.theme);
-  const isDark = choice === "system" ? system === "dark" : choice === "dark";
+  const auto = usePrefs((s) => s.autoDark);
+  const isDark = choice === "system" ? system === "dark" : choice === "time" || choice === "room" ? auto : choice === "dark";
   return { isDark, c: isDark ? dark : light, tones: isDark ? darkTones : lightTones };
 }
 

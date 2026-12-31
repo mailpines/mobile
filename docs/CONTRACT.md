@@ -46,6 +46,7 @@ Screens never call `fetch` or a backend directly. They use these:
 
 ## Technical notes
 
+- The automatic themes are decided in `src/theme/auto.tsx` from the tested rules in `auto-rules.ts`. `expo-sensors` is left out of iOS builds (`expo.autolinking` in `package.json`): iPhones have no light sensor API, and including it would mean asking for motion access. Import it only from `.android` files.
 - Expo SDK 58, React Native 0.88, React 19 with `ref` as a prop. Read the installed types when unsure: `node_modules/<package>`.
 - Gestures: `Gesture.Pan()` with `GestureDetector`. Return to JS with `scheduleOnRN(fn, ...args)` from `react-native-worklets`; `runOnJS` is deprecated.
 - Set shared values with `.value`. Do not read them during render.

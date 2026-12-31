@@ -20,6 +20,7 @@ import { Launch } from "@/features/launch/launch";
 import { OutboxBar } from "@/features/compose/outbox-bar";
 import { PushHost } from "@/features/push/push-host";
 import { useTheme } from "@/theme";
+import { ThemeAuto, ThemeFade } from "@/theme/auto";
 import { ToastHost } from "@/ui/toast";
 
 if (Platform.OS === "web") {
@@ -79,9 +80,11 @@ export default function RootLayout() {
               </Stack.Protected>
             </Stack>
           )}
+          <ThemeAuto />
           {ready && <PushHost />}
           <OutboxBar />
           <ToastHost raised={sending} />
+          {launched && <ThemeFade />}
           <AppLock />
           {!launched && <Launch ready={ready} onDone={() => setLaunched(true)} />}
         </QueryClientProvider>

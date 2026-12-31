@@ -7,14 +7,14 @@ import { useRef, useState } from "react";
 import { Keyboard, Platform, StyleSheet, TextInput, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { API_ORIGIN } from "@/core/config";
-import { usePrefs, type ThemeChoice } from "@/core/prefs";
+import { usePrefs } from "@/core/prefs";
 import { primaryMailboxes, useSession } from "@/core/session";
 import { Confirm } from "@/features/settings/confirm";
 import { FONT_LICENCES } from "@/features/settings/licences";
 import { MailboxName } from "@/features/settings/mailbox-name";
 import { PushSettings } from "@/features/push/push-settings";
 import { Divider, Group, Row, Screen } from "@/features/settings/screen";
-import { Segmented } from "@/features/settings/segmented";
+import { ThemeSettings } from "@/features/settings/theme-settings";
 import { Toggle } from "@/features/settings/toggle";
 import { enter, fadeIn } from "@/motion";
 import { haptic } from "@/motion/haptics";
@@ -23,11 +23,6 @@ import { Avatar } from "@/ui/avatar";
 import { toast } from "@/ui/toast";
 import { Txt } from "@/ui/text";
 
-const THEMES: { value: ThemeChoice; label: string }[] = [
-  { value: "system", label: "System" },
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-];
 const NO_LOCK = "Set up a screen lock in your phone's settings first, then turn this on.";
 
 export default function SettingsScreen() {
@@ -136,9 +131,7 @@ export default function SettingsScreen() {
       </Group>
 
       <Group title="Appearance" index={3}>
-        <View style={styles.block}>
-          <Segmented label="Appearance" options={THEMES} value={prefs.theme} onChange={(theme) => prefs.set({ theme })} />
-        </View>
+        <ThemeSettings />
       </Group>
 
       <Group title="Privacy" index={4}>

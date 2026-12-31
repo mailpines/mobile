@@ -27,7 +27,8 @@ Scan the code with your phone. Choose **Try the demo inbox** to look around with
 - Replies that stay in their thread, one attachment up to 5 MB, and five seconds to take a sent message back
 - Search across all mail
 - Workspace health, signed-in devices and remote sign-out
-- Light and dark themes, large text, screen reader actions and reduced motion
+- Light and dark themes, set by hand, by your phone, by hours you choose or, on Android, by the light in the room
+- Large text, screen reader actions and reduced motion
 - Alerts for new mail while the app is closed, when your server and build are [set up for them](#alerts-for-new-mail)
 
 ## Security
